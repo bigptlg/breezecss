@@ -135,7 +135,7 @@ function analisarTransform(classe, cfg) {
     valor = valor.slice(0, -1)
   }
   const tema = cfg.tema || {}
-  valor = tema.cores?.[valor] || tema.espacamento?.[valor] || tema.fontes?.[valor] || valor
+  valor = (m.groups.prefixo.startsWith("translate-") && Object.hasOwn(tema.escala || {}, valor) ? tema.escala[valor] : null) || tema.cores?.[valor] || tema.espacamento?.[valor] || tema.fontes?.[valor] || valor
   valor = require("./math-values").normalizarMatematica(valor)
   if (!require("./value-validation").supports("transform", fn + "(" + valor + ")")) return null
   return {

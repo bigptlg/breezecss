@@ -1,0 +1,256 @@
+TAP version 13
+# Subtest: impressão digital: mudar algo invalida, repetir é estável
+ok 1 - impressão digital: mudar algo invalida, repetir é estável
+  ---
+  duration_ms: 1.834986
+  type: 'test'
+  ...
+# Subtest: manifest corrompido/de esquema antigo é ignorado (e o build não falha)
+ok 2 - manifest corrompido/de esquema antigo é ignorado (e o build não falha)
+  ---
+  duration_ms: 238.153974
+  type: 'test'
+  ...
+# Subtest: a frio vs a quente dão ficheiros idênticos (--split, sem inject)
+ok 3 - a frio vs a quente dão ficheiros idênticos (--split, sem inject)
+  ---
+  duration_ms: 253.714852
+  type: 'test'
+  ...
+# Subtest: a frio vs a quente dão ficheiros idênticos (CSS único, sem inject)
+ok 4 - a frio vs a quente dão ficheiros idênticos (CSS único, sem inject)
+  ---
+  duration_ms: 214.294238
+  type: 'test'
+  ...
+# Subtest: duas execuções seguidas com --inject: 100% hits e ZERO ficheiros escritos
+ok 5 - duas execuções seguidas com --inject: 100% hits e ZERO ficheiros escritos
+  ---
+  duration_ms: 185.139173
+  type: 'test'
+  ...
+# Subtest: idem em CSS único com --inject
+ok 6 - idem em CSS único com --inject
+  ---
+  duration_ms: 150.128444
+  type: 'test'
+  ...
+# Subtest: mudar 1 página em --split só reescreve o CSS dessa página
+ok 7 - mudar 1 página em --split só reescreve o CSS dessa página
+  ---
+  duration_ms: 171.720659
+  type: 'test'
+  ...
+# Subtest: CSS único: página alterada SEM classes novas não reescreve nada
+ok 8 - CSS único: página alterada SEM classes novas não reescreve nada
+  ---
+  duration_ms: 134.708499
+  type: 'test'
+  ...
+# Subtest: CSS único: classes novas numa página reconstroem o CSS
+ok 9 - CSS único: classes novas numa página reconstroem o CSS
+  ---
+  duration_ms: 142.474107
+  type: 'test'
+  ...
+# Subtest: páginas apagadas: entradas do manifest e outputs órfãos removidos
+ok 10 - páginas apagadas: entradas do manifest e outputs órfãos removidos
+  ---
+  duration_ms: 154.24347
+  type: 'test'
+  ...
+# Subtest: runtime JS agrupado também é cacheado
+ok 11 - runtime JS agrupado também é cacheado
+  ---
+  duration_ms: 111.590894
+  type: 'test'
+  ...
+# Subtest: --cache-dir personalizada, --no-cache e --clean-cache
+ok 12 - --cache-dir personalizada, --no-cache e --clean-cache
+  ---
+  duration_ms: 323.049776
+  type: 'test'
+  ...
+# Subtest: impressão digital nova invalida a cache (tema diferente)
+ok 13 - impressão digital nova invalida a cache (tema diferente)
+  ---
+  duration_ms: 140.184819
+  type: 'test'
+  ...
+# Subtest: o js-guard continua a funcionar com a cache activa
+ok 14 - o js-guard continua a funcionar com a cache activa
+  ---
+  duration_ms: 115.729429
+  type: 'test'
+  ...
+# Subtest: ficheiros gerados não mudam com a cache activa vs --no-cache (com inject)
+ok 15 - ficheiros gerados não mudam com a cache activa vs --no-cache (com inject)
+  ---
+  duration_ms: 202.684707
+  type: 'test'
+  ...
+# Subtest: compilação base: classes fixas, arbitrárias e transform combinado
+ok 16 - compilação base: classes fixas, arbitrárias e transform combinado
+  ---
+  duration_ms: 76.769548
+  type: 'test'
+  ...
+# Subtest: --plugins auto: só os plugins detectados registam-se e o CSS inclui o suporte
+ok 17 - --plugins auto: só os plugins detectados registam-se e o CSS inclui o suporte
+  ---
+  duration_ms: 65.653305
+  type: 'test'
+  ...
+# Subtest: --plugins glass,progress: lista explícita
+ok 18 - --plugins glass,progress: lista explícita
+  ---
+  duration_ms: 63.645049
+  type: 'test'
+  ...
+# Subtest: componente com membros do plugin leva o CSS/JS do plugin (deteção recursiva)
+ok 19 - componente com membros do plugin leva o CSS/JS do plugin (deteção recursiva)
+  ---
+  duration_ms: 66.251529
+  type: 'test'
+  ...
+# Subtest: protecção contra referências circulares entre componentes
+ok 20 - protecção contra referências circulares entre componentes
+  ---
+  duration_ms: 64.202959
+  type: 'test'
+  ...
+# Subtest: scrollbar: CSS estático (WebKit + Firefox + body + none) incluído
+ok 21 - scrollbar: CSS estático (WebKit + Firefox + body + none) incluído
+  ---
+  duration_ms: 194.71946
+  type: 'test'
+  ...
+# Subtest: tema: variáveis :root e resolução de nomes (bg[primaria])
+ok 22 - tema: variáveis :root e resolução de nomes (bg[primaria])
+  ---
+  duration_ms: 79.267613
+  type: 'test'
+  ...
+# Subtest: prefixo: classes bz-* compiladas e runtime com ctx prefixado
+ok 23 - prefixo: classes bz-* compiladas e runtime com ctx prefixado
+  ---
+  duration_ms: 63.136062
+  type: 'test'
+  ...
+# Subtest: --safelist gera classes sem uso no HTML
+ok 24 - --safelist gera classes sem uso no HTML
+  ---
+  duration_ms: 65.948209
+  type: 'test'
+  ...
+# Subtest: minificação
+ok 25 - minificação
+  ---
+  duration_ms: 64.449561
+  type: 'test'
+  ...
+# Subtest: classes de JSX/Vue (--tpl) entram no CSS
+ok 26 - classes de JSX/Vue (--tpl) entram no CSS
+  ---
+  duration_ms: 75.57614
+  type: 'test'
+  ...
+# Subtest: init automático prioriza o HTML escolhido com --file, sem --init
+ok 27 - init automático prioriza o HTML escolhido com --file, sem --init
+  ---
+  duration_ms: 89.262648
+  type: 'test'
+  ...
+# Subtest: init automático sem --file prefere HTML da raiz a fixtures e JS
+ok 28 - init automático sem --file prefere HTML da raiz a fixtures e JS
+  ---
+  duration_ms: 68.711353
+  type: 'test'
+  ...
+# Subtest: CLI dentro do projecto não compila os próprios exemplos nem usa o init das fixtures
+ok 29 - CLI dentro do projecto não compila os próprios exemplos nem usa o init das fixtures
+  ---
+  duration_ms: 88.620689
+  type: 'test'
+  ...
+# Subtest: math normalization and protected literals
+ok 30 - math normalization and protected literals
+  ---
+  duration_ms: 14.152243
+  type: 'test'
+  ...
+# Subtest: direct groups match HTML build including transforms
+ok 31 - direct groups match HTML build including transforms
+  ---
+  duration_ms: 8.754793
+  type: 'test'
+  ...
+# Subtest: cache signature preserves class order and co-occurrence
+ok 32 - cache signature preserves class order and co-occurrence
+  ---
+  duration_ms: 0.682482
+  type: 'test'
+  ...
+# Subtest: incremental cache rebuilds transform groups and matches cold output
+ok 33 - incremental cache rebuilds transform groups and matches cold output
+  ---
+  duration_ms: 199.251392
+  type: 'test'
+  ...
+# Subtest: typed tokens and numeric scales
+ok 34 - typed tokens and numeric scales
+  ---
+  duration_ms: 14.450381
+  type: 'test'
+  ...
+# Subtest: CLI strict and token config
+ok 35 - CLI strict and token config
+  ---
+  duration_ms: 64.817562
+  type: 'test'
+  ...
+# Subtest: color token precedence and explicit font size
+ok 36 - color token precedence and explicit font size
+  ---
+  duration_ms: 3.333587
+  type: 'test'
+  ...
+# Subtest: invalid token config
+ok 37 - invalid token config
+  ---
+  duration_ms: 0.275134
+  type: 'test'
+  ...
+# Subtest: motivoInseguro: perigosos têm motivo, seguros dão null
+ok 38 - motivoInseguro: perigosos têm motivo, seguros dão null
+  ---
+  duration_ms: 1.215526
+  type: 'test'
+  ...
+# Subtest: analisarClasse devolve valor-perigoso (e só para valores inseguros)
+ok 39 - analisarClasse devolve valor-perigoso (e só para valores inseguros)
+  ---
+  duration_ms: 0.790271
+  type: 'test'
+  ...
+# Subtest: paridade com o motor: o que o CLI diz perigoso nunca chega ao CSS
+ok 40 - paridade com o motor: o que o CLI diz perigoso nunca chega ao CSS
+  ---
+  duration_ms: 131.459525
+  type: 'test'
+  ...
+# Subtest: --strict sai com 1 quando há valor perigoso; sem ele, com 0
+ok 41 - --strict sai com 1 quando há valor perigoso; sem ele, com 0
+  ---
+  duration_ms: 140.225134
+  type: 'test'
+  ...
+1..41
+# tests 41
+# suites 0
+# pass 41
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2602.092661

@@ -43,7 +43,7 @@ const fs = require('fs')
 const path = require('path')
 
 const NOMES_FICHEIRO = ['breeze.config.js', 'breeze.config.cjs', 'breeze.config.json']
-const SECCOES_TEMA = ['cores', 'espacamento', 'fontes']
+const SECCOES_TEMA = ['cores', 'espacamento', 'fontes', 'escala', 'raios', 'tipografia']
 
 // chaves de config → chaves internas das opcoes do CLI
 const MAPA_ALIAS = {
@@ -66,6 +66,7 @@ const MAPA_ALIAS = {
   allPluginCss: 'allPluginCss',
   runtime: 'runtime',
   jsOut: 'jsOut',
+  webRoot: 'webRoot',
   tpl: 'tpl',
   templates: 'tpl',
   // diagnósticos e cache (novidade 1.1)
@@ -79,7 +80,7 @@ const MAPA_ALIAS = {
 
 const BOLEANAS = new Set(['split', 'minify', 'reset', 'smooth', 'inject', 'allPluginCss', 'runtime', 'tpl', 'strict', 'forcarEngine', 'cache'])
 const CHAVES_COMPONENTES = new Set(['componentes', 'components'])
-const STRINGS = new Set(['out', 'nome', 'prefix', 'engine', 'jsOut', 'report', 'cacheDir'])
+const STRINGS = new Set(['out', 'nome', 'prefix', 'engine', 'jsOut', 'webRoot', 'report', 'cacheDir'])
 const LISTAS = new Set(['incluir', 'excluir', 'safelist', 'ignorar'])
 
 function falha(msg) {
@@ -96,6 +97,7 @@ function validarSecaoTema(secao, valores, onde) {
     if (!/^[A-Za-z0-9_-]+$/.test(String(nome))) {
       falha(`tema.${secao}: nome de variável inválido "${nome}" em ${onde}`)
     }
+    if (["escala", "raios", "tipografia"].includes(secao) && (typeof valor !== "string" || !valor.trim() || /[;{}<>]/.test(valor) || !require("./valor-seguro").valorSeguro(valor))) falha(`tema.${secao}: valor inválido para ${nome} em ${onde}`)
     limpo[String(nome)] = String(valor)
   }
   return limpo

@@ -34,10 +34,8 @@ const RE_STRING = /(['"])((?:\\.|(?!\1)[^\\])*)\1/g
 function tokenPlausivel(t) {
   if (!t || t.length > 120) return false
   if (/\s/.test(t)) return false
-  // operadores JS/HTML que denunciam código em vez de classe
-  if (/[{}();<>=&|!?*%$#@^~`\\/]/.test(t)) return false
-  if (t.startsWith('-') && t.length > 1 && /\d/.test(t[1])) return false
-  return /^[A-Za-z0-9_!:[\]().,\s#%_-]+$/.test(t)
+  // Arbitrary values may contain CSS punctuation; reject JS interpolation.
+  return /^[A-Za-z0-9_!:-]+(?:\[[^\s<>"'`{};]+\])?(?::[A-Za-z0-9_!:-]+(?:\[[^\s<>"'`{};]+\])?)*$/.test(t) && !t.includes('${')
 }
 
 /** Tabela de inícios de linha para converter índices em {linha, coluna}. */

@@ -1,4 +1,4 @@
-# breeze — BreezeCLI 1.1.2
+# breeze — BreezeCLI 1.2.0
 
 Gera o **CSS estático** do BreezeCSS **e o runtime JavaScript dos plugins** a
 partir de todos os HTML do projecto — sem o `breeze.bundle.js` no cliente.
@@ -597,3 +597,43 @@ O bundle usa `CSS.supports(propriedade, valor)` após resolver o tema e processa
 ### API directa de compilação (Node)
 
 `criarHospedeiro()` em `lib/engine.js` expõe `buildClasses(grupos)`. Cada grupo representa as classes de um elemento; mantenha os transforms do mesmo elemento no mesmo grupo. Retorna `{ regras, elementos }` tal como `build(html)`, mas não analisa HTML. A compilação CLI normal mantém a leitura do HTML para diagnósticos e plugins. Valores como `w[calc(100px+20px)]` recebem espaços em torno dos operadores binários reconhecidos; underscores continuam suportados. A cache incremental foi actualizada para preservar ordem e agrupamento de classes.
+
+## BreezeTokens — escalas opcionais
+
+Carregue `vendor/breeze.tokens.js` antes do bundle e configure os tokens antes do arranque:
+
+```html
+<script src="breeze.tokens.js"></script>
+<script>
+BreezeTokens.init({
+  spacing: { sm: '8px', md: '16px', 2: '0.5rem', 4: '1rem', 6: '1.5rem' },
+  radius: { lg: '16px' },
+  typography: { sm: '14px' }
+});
+</script>
+<script src="breeze.bundle.js" defer></script>
+<div class="p[md] gap[sm] rounded[lg] text[sm]">Tokens</div>
+<div class="p[4] m[2] gap[6]">Escala numérica</div>
+```
+
+Não há escala implícita nem classes `p-4`. Os valores devem ser strings CSS. `spacing` aplica-se a padding, margin, gap, dimensões, posicionamento e translate; `radius` a rounded; `typography` a text-size/font-size e text quando não existe uma cor com o mesmo nome. Use `text-size[sm]` para resolver colisões com cores. As secções antigas do tema mantêm o comportamento anterior. Tokens são resolvidos na compilação; as variáveis CSS `--breeze-space-*`, `--breeze-radius-*`, `--breeze-text-size-*` também são emitidas.
+
+Para o CLI, declare os mesmos tokens em `breeze.config.js` (a chamada HTML ao helper não é descoberta automaticamente):
+
+```js
+module.exports = {
+  tema: {
+    escala: { sm: '8px', md: '16px', 2: '0.5rem', 4: '1rem', 6: '1.5rem' },
+    raios: { lg: '16px' },
+    tipografia: { sm: '14px' }
+  }
+};
+```
+
+Também é possível usar `BreezeTokens.theme(options)` (CommonJS) para gerar o objecto `tema`. O helper é opcional; o bundle aceita directamente as três secções. Não suporta alteração dos tokens após a inicialização. Demo: `exemplo/tokens.html`.
+
+### Express / EJS (1.2.0)
+
+`npx breeze --include "views/**/*.ejs" --split -o public/css --js-out public/js --web-root public --plugins auto --inject`
+
+EJS é descoberto por omissão. Includes literais relativos são analisados sem executar JavaScript; classes literais em blocos EJS são extraídas heuristicamente. A injecção só altera templates com `</head>` próprio; um head partilhado recebe CSS com a união das páginas que o incluem. O bundle original é preservado em EJS para suportar classes vindas da base de dados. `webRoot` também é aceite na configuração. Includes dinâmicos, layouts externos e classes calculadas exigem safelist ou runtime. Para includes partilhados, use descoberta por glob em vez de seleccionar apenas uma página. O modo split gera também CSS dos templates individuais.

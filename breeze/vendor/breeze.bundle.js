@@ -3993,6 +3993,11 @@
         Object.entries(tema.fontes).forEach(([n, v]) =>
           vars.push(`--breeze-font-${n}: ${v}`),
         );
+      for (const [sec, prefix] of [["escala", "space"], ["raios", "radius"], ["tipografia", "text-size"]]) {
+        for (const [n, v] of Object.entries(tema[sec] || {})) {
+          if (/^[A-Za-z0-9_-]+$/.test(n) && typeof v === "string" && valorSeguro(v)) vars.push(`--breeze-${prefix}-${n}: ${v}`);
+        }
+      }
       if (vars.length > 0) _inserirRegra(`:root { ${vars.join("; ")}; }`, true);
       _inserirKeyframes();
     }
@@ -4468,10 +4473,13 @@
         }
       }
 
-      valor = _resolverValorTema(valor);
+      const nomeToken = valor;
+      const prefixoToken = _config.prefix ? prefixo.slice(_config.prefix.length) : prefixo;
+      const tipoToken = _tipoToken(prefixoToken, nomeToken);
+      valor = _resolverValorTema(valor, prefixoToken);
       valor = normalizarMatematica(_substituirUnderscoreFora(valor));
       if (!valorSeguro(valor)) return null;
-      const propriedade = _config.mapaPropriedades[prefixo];
+      const propriedade = tipoToken === "tipografia" && prefixoToken === "text" ? "font-size" : _config.mapaPropriedades[prefixo];
       if (!propriedade) {
         Logger.aviso(`Prefixo desconhecido: "${prefixo}"`);
         return null;
@@ -4538,9 +4546,21 @@
       return resultado;
     }
 
-    function _resolverValorTema(valor) {
+    function _tipoToken(prefixo, valor) {
+      const t = _config.tema;
+      const tem = (sec) => Object.prototype.hasOwnProperty.call(t?.[sec] || {}, valor);
+      if (/^(?:p[trblxy]?|m[trblxy]?|gap(?:-[xy])?|(?:min-|max-)?[wh]|size|top|right|bottom|left|inset|translate-[xy])$/.test(prefixo) && tem("escala")) return "escala";
+      if (/^rounded(?:-[tblr])?$/.test(prefixo) && tem("raios")) return "raios";
+      if (/^(?:text-size|font-size)$/.test(prefixo) && tem("tipografia")) return "tipografia";
+      if (prefixo === "text" && !tem("cores") && tem("tipografia")) return "tipografia";
+      return null;
+    }
+
+    function _resolverValorTema(valor, prefixo) {
       const t = _config.tema;
       if (!t) return valor;
+      const tipo = _tipoToken(prefixo || "", valor);
+      if (tipo) return t[tipo][valor];
       if (t.cores?.[valor]) return t.cores[valor];
       if (t.espacamento?.[valor]) return t.espacamento[valor];
       if (t.fontes?.[valor]) return t.fontes[valor];
@@ -5292,6 +5312,11 @@
       }
     }
 
+    function _limparTokens(mapa) {
+      return Object.fromEntries(Object.entries(mapa || {}).filter(([n, v]) =>
+        /^[A-Za-z0-9_-]+$/.test(n) && typeof v === "string" && v.trim() && valorSeguro(v) && !/[;{}<>]/.test(v)));
+    }
+
     function _construirConfig(u) {
       const b = _configPadrao();
       return {
@@ -5317,6 +5342,9 @@
             ...(u.tema?.espacamento || {}),
           },
           fontes: { ...(b.tema.fontes || {}), ...(u.tema?.fontes || {}) },
+          escala: _limparTokens(u.tema?.escala),
+          raios: _limparTokens(u.tema?.raios),
+          tipografia: _limparTokens(u.tema?.tipografia),
         },
         plugins: u.plugins || [],
         safelist: u.safelist || [],

@@ -15,6 +15,7 @@ const fs = require('fs')
 const path = require('path')
 
 const glob = require('../lib/glob')
+const ejsscan = require('../lib/ejsscan')
 const htmlscan = require('../lib/htmlscan')
 const engineMod = require('../lib/engine')
 const { criarHospedeiro, prefixarClasse, MOTOR_VERSAO_MINIMA, compararVersoes, versaoDeBundle } = require('../lib/engine')
@@ -46,6 +47,7 @@ com as classes de todas as páginas (zero dependências).
 
 Saída
   -o, --out <pasta>      Pasta de saída do CSS (por omissão: css/)
+  --web-root <pasta>     Raiz pública para URLs absolutas (Express)
   --js-out <pasta>       Pasta do runtime JS (por omissão: js/, ao lado de out)
   -n, --name <nome>      Nome do CSS único (por omissão: breeze → css/breeze.css)
   --split                Um CSS por página: css/index.css, css/settings.css, …
@@ -67,7 +69,7 @@ Plugins e runtime
   --no-tpl               Não varrer templates de SPA
 
 Filtros
-  --include <glob>       Padrões a incluir (repetível; omissão: **/*.html **/*.htm)
+  --include <glob>       Padrões a incluir (repetível; omissão: **/*.html **/*.htm **/*.ejs)
   --exclude <glob>       Padrões a excluir (repetível; omissão: node_modules, .git, <out>)
   -p, --prefix <pfx>     Prefixo das classes (ex.: bz-) — igual ao BreezeConfig.prefix
 
@@ -291,6 +293,10 @@ function analisarArgs(argv) {
       case '--out':
         opcoes.out = valor()
         definidas.add('out')
+        break
+      case '--web-root':
+        opcoes.webRoot = valor()
+        definidas.add('webRoot')
         break
       case '--js-out':
         opcoes.jsOut = valor()
@@ -573,11 +579,11 @@ function construir(opcoes) {
     for (const f of opcoes.ficheiros) {
       const abs = path.resolve(raiz, f)
       if (!fs.existsSync(abs)) erro('ficheiro não encontrado: ' + f)
-      if (!/\.(html?|htm)$/i.test(abs)) erro('--file espera um .html: ' + f)
+      if (!/\.(html?|ejs)$/i.test(abs)) erro('--file espera um .html: ' + f)
       paginas.push({ rel: path.relative(raiz, abs).replace(/\\/g, '/'), abs })
     }
   } else {
-    const incluir = opcoes.incluir.length ? opcoes.incluir : ['**/*.html', '**/*.htm']
+    const incluir = opcoes.incluir.length ? opcoes.incluir : ['**/*.html', '**/*.htm', '**/*.ejs']
     const excluir = [
       ...opcoes.excluir,
       opcoes.out,
@@ -594,7 +600,27 @@ function construir(opcoes) {
         (opcoes.ficheiros.length ? '' : '\n  (usa --file, --include ou cria páginas .html)'),
     )
   }
-  for (const p of paginas) p.conteudo = fs.readFileSync(p.abs, 'utf8')
+  for (const p of paginas) {
+    p.conteudo = fs.readFileSync(p.abs, 'utf8')
+    if (/\.ejs$/i.test(p.abs)) {
+      p.ejs = true
+      p.original = p.conteudo
+      const res = ejsscan.analisar(p.abs, raiz)
+      p.conteudo = res.html
+      p.fontesEjs = res.fontes
+    }
+  }
+  // Shared heads receive the union of their consumers, not the last page.
+  for (const p of paginas.filter(p => p.ejs && /<\/head\s*>/i.test(p.original))) {
+    const consumidores = paginas.filter(q => q !== p && q.ejs && q.fontesEjs.includes(p.abs))
+    p.conteudo += consumidores.map(q => q.conteudo).join('\n')
+  }
+  const urlPublico = (p, abs) => {
+    if (!opcoes.webRoot) return path.relative(path.dirname(p.abs), abs).replace(/\\/g, '/')
+    const rel = path.relative(path.resolve(raiz, opcoes.webRoot), abs)
+    if (rel === '..' || rel.startsWith('..' + path.sep) || path.isAbsolute(rel)) erro('output fora de --web-root: ' + abs)
+    return '/' + rel.replace(/\\/g, '/')
+  }
 
   // hash normalizado por página — insensível a tudo o que o --inject
   // acrescenta; é a base de todas as reutilizações por página
@@ -1433,16 +1459,25 @@ function construir(opcoes) {
           )
         }
       }
+      if (p.ejs) {
+        if (!/<\/head\s*>/i.test(p.original)) continue
+        if (!opcoes.webRoot) { avisosInject.push(p.rel + ': EJS requer --web-root para injectar'); continue }
+        let html = htmlscan.injetarStylesheet(p.original, urlPublico(p, p.cssAbs)).html
+        // Preserve full browser engine for database/runtime-generated classes.
+        if (p.jsAbs && !htmlscan.referenciasBundle(html).length) html = htmlscan.injetarRuntime(html, { src: urlPublico(p, p.jsAbs), defer: true }).html
+        if (html !== p.original) { fs.writeFileSync(p.abs, html); injetados++ }
+        continue
+      }
       let html = p.conteudo
       let alterou = false
 
-      const href = path.relative(path.dirname(p.abs), p.cssAbs).replace(/\\/g, '/')
+      const href = urlPublico(p, p.cssAbs)
       const resCss = htmlscan.injetarStylesheet(html, href)
       if (resCss.alterado) alterou = true
       html = resCss.html
 
       if (p.jsAbs) {
-        const src = path.relative(path.dirname(p.abs), p.jsAbs).replace(/\\/g, '/')
+        const src = urlPublico(p, p.jsAbs)
         const resJs = htmlscan.injetarRuntime(html, { src, defer: true })
         if (resJs.alterado) alterou = true
         html = resJs.html
@@ -1795,7 +1830,7 @@ function vigiar(opcoes, resInicial) {
     if (/[/\\]node_modules[/\\]/.test(f) || f.startsWith('.git')) return false
     if (/[/\\]vendor[/\\]/.test(f) || /\.min\.js$/.test(f)) return false
     return (
-      /\.(html?|htm)$/i.test(f) ||
+      /\.(html?|ejs)$/i.test(f) ||
       /breeze(\.min)?\.bundle\.js$/.test(f) ||
       /^breeze\.config\.(js|cjs|json)$/.test(f) ||
       /\.(js|mjs|cjs|ts|mts|cts|jsx|tsx|vue|svelte)$/i.test(f)
