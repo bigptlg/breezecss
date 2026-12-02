@@ -123,7 +123,17 @@
   window.addEventListener('popstate', () => show(readHash()));
   window.addEventListener('hashchange', () => show(readHash()));
 
-  pages.forEach((page, i) => {
+  // Paginador "Anterior / Seguinte", sempre no FIM de cada página.
+  // - kind "css" (index.html): cada secção tem um <div> envolvente (largura máxima + centrado)
+  //   e o pager vai no fim desse div, com as classes Breeze originais.
+  // - kind "cli" (cli.html): o pager vai no fim da própria secção, com CSS próprio (.bdoc-pager).
+  function labelFor(targetPage) {
+    const navMatch = document.querySelector('aside a[href="#' + CSS.escape(targetPage.id) + '"]');
+    return (navMatch && navMatch.textContent.trim()) ||
+      (targetPage.querySelector('h1,h2')?.textContent.trim().slice(0, 48)) || targetPage.id;
+  }
+
+  function buildPagerCss(page, i) {
     const container = page.querySelector(':scope > div') || page;
     const nav = document.createElement('nav');
     nav.className = 'grid cols[1] sm:cols[2] gap[14px] mt[48px] pt[28px] border-t[1px_solid_rgba(148,163,184,0.12)]';
@@ -142,23 +152,60 @@
         continue;
       }
       const targetPage = pages[item.index];
-      const navMatch = document.querySelector('aside a[href="#' + CSS.escape(targetPage.id) + '"]');
-      const label = (navMatch && navMatch.textContent.trim()) || (targetPage.querySelector('h1,h2')?.textContent.trim().slice(0, 48)) || targetPage.id;
       const link = document.createElement('a');
       link.href = '#' + targetPage.id;
-      link.className = 'bdoc-pager-link flex flex-col gap[4px] p[16px_18px] rounded-2xl bg[rgba(15,24,44,0.72)] border[1px_solid_rgba(148,163,184,0.14)] text-[#eef4ff] no-underline transition duration[200ms] hover:border-color[rgba(0,255,136,0.45)] ' + item.align;
+      link.className = 'bdoc-pager-link flex flex-col gap[4px] p[16px_18px] rounded-2xl bg[rgba(15,24,44,0.72)] border[1px_solid_rgba(148,163,184,0.14)] text[#eef4ff] no-underline transition duration[200ms] hover:border-color[rgba(0,255,136,0.45)] ' + item.align;
       const dirSpan = document.createElement('span');
       dirSpan.className = 'bdoc-pager-dir text-size[11.5px] uppercase tracking[0.12em] fw[700] text[#00ff88]';
       dirSpan.textContent = item.dir;
       const titleSpan = document.createElement('span');
       titleSpan.className = 'text-size[15px] fw[700] leading[1.35]';
-      titleSpan.textContent = label;
+      titleSpan.textContent = labelFor(targetPage);
       link.appendChild(dirSpan);
       link.appendChild(titleSpan);
       nav.appendChild(link);
     }
     container.appendChild(nav);
-  });
+  }
+
+  function buildPagerCli(page, i) {
+    if (page.querySelector(':scope > .bdoc-pager')) return;
+    const nav = document.createElement('nav');
+    nav.className = 'bdoc-pager';
+    nav.setAttribute('aria-label', 'Navegação entre secções');
+    const items = [
+      { index: i - 1, dir: 'Anterior', arrow: '←', cls: 'is-prev', rel: 'prev' },
+      { index: i + 1, dir: 'Seguinte', arrow: '→', cls: 'is-next', rel: 'next' }
+    ];
+    for (const item of items) {
+      if (item.index < 0 || item.index >= pages.length) continue;
+      const targetPage = pages[item.index];
+      const link = document.createElement('a');
+      link.href = '#' + targetPage.id;
+      link.rel = item.rel;
+      link.className = 'bdoc-pager-link ' + item.cls;
+      const arrow = document.createElement('span');
+      arrow.className = 'bdoc-pager-arrow';
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = item.arrow;
+      const text = document.createElement('span');
+      text.className = 'bdoc-pager-text';
+      const dirSpan = document.createElement('span');
+      dirSpan.className = 'bdoc-pager-dir';
+      dirSpan.textContent = item.dir;
+      const titleSpan = document.createElement('span');
+      titleSpan.className = 'bdoc-pager-title';
+      titleSpan.textContent = labelFor(targetPage);
+      text.appendChild(dirSpan);
+      text.appendChild(titleSpan);
+      link.appendChild(arrow);
+      link.appendChild(text);
+      nav.appendChild(link);
+    }
+    if (nav.children.length) page.appendChild(nav);
+  }
+
+  pages.forEach((page, i) => (kind === 'cli' ? buildPagerCli(page, i) : buildPagerCss(page, i)));
 
   show(readHash());
   window.BreezeDocsSPA = Object.freeze({ navigate, get current() { return current; }, pages: pages.map(p => p.id), app: kind });
