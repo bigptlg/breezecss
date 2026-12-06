@@ -134,7 +134,7 @@
   }
 
   function buildPagerCss(page, i) {
-    const container = page.querySelector(':scope > div') || page;
+    const container = page.id === 'inicio' ? page : (page.querySelector(':scope > div') || page);
     const nav = document.createElement('nav');
     nav.className = 'grid cols[1] sm:cols[2] gap[14px] mt[48px] pt[28px] border-t[1px_solid_rgba(148,163,184,0.12)]';
     nav.setAttribute('aria-label', 'Navegação entre secções');

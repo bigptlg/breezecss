@@ -739,3 +739,7 @@ document.querySelector("article").addEventListener("breeze:progress", e => conso
 - Projecto: https://github.com/bigptlg/breezecss
 
 **Âmbito:** esta referência descreve a versão indicada, não garante comportamento de versões anteriores, CDN ainda não publicada ou alterações posteriores.
+
+## Breeze Functions
+
+Use `"use breeze";` no início de uma função ou script. O CLI 1.3.0 inclui classes literais marcadas; no navegador use `BreezeCSS.exportarAsync()` para scripts externos acessíveis por CORS. Valores calculados continuam a requerer safelist.

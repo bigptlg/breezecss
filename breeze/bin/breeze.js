@@ -649,6 +649,13 @@ function construir(opcoes) {
     ],
     excluidos: exclusoesCodigo,
   })
+  const scanFunctions = require('../lib/functions')
+  const functionTokens = new Set()
+  for (const p of paginas) {
+    for (const m of p.conteudo.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
+      if (!/\bsrc\s*=/.test(m[1])) for (const t of scanFunctions(m[2])) functionTokens.add(t)
+    }
+  }
   const shaJS = {}
   const resultadosJS = {}
   for (const rel of ficheirosCodigo) {
@@ -660,6 +667,7 @@ function construir(opcoes) {
     } catch (e) {
       continue
     }
+    if (/\.(?:js|mjs|cjs)$/i.test(rel)) for (const t of scanFunctions(texto)) functionTokens.add(t)
     shaJS[rel] = sha
     const guardado = usarCache && manifest.fontes[rel] === sha ? manifest.fontesResultados[rel] : null
     if (guardado && guardado.tokens && guardado.componentes) {
@@ -804,7 +812,7 @@ function construir(opcoes) {
 
   // classes de templates compilam para o CSS quando --tpl (ou auto);
   // os tokens do utilizador (--safelist) mantêm-se sempre
-  const safelistEfetiva = [...opcoes.safelist]
+  const safelistEfetiva = [...new Set([...opcoes.safelist, ...functionTokens])]
   if (opcoes.tpl || modoAuto) {
     for (const t of tokensTpl) if (!safelistEfetiva.includes(t)) safelistEfetiva.push(t)
   }
@@ -838,7 +846,7 @@ function construir(opcoes) {
     for (const n of js) if (!destino.js.includes(n)) destino.js.push(n)
   }
   const base = { css: [], js: [] }
-  for (const t of [...tokensTpl, ...opcoes.safelist]) {
+  for (const t of [...tokensTpl, ...opcoes.safelist, ...functionTokens]) {
     const r = plugdep.analisarToken(t, opcoes.prefix, mapaComponentes)
     fundir(base, r.css, r.js)
   }

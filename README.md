@@ -76,7 +76,7 @@ Os seis plugins estão **incluídos no bundle**, mas é necessário registá-los
 
 Inclui só os plugins utilizados. Se o Breeze já estiver inicializado, regista um plugin com `BreezeCSS.use(BreezeGlass)`. Evita chamar `BreezeCSS.add*` antes da inicialização: isso pode antecipar o init com configurações padrão.
 
-### 3. Compilar para produção (BreezeCLI 1.0.3)
+### 3. Compilar para produção (BreezeCLI 1.3.0)
 
 O CLI é uma ferramenta **separada do motor**; as versões não têm de coincidir. Requer Node.js 18 ou superior e não possui dependências npm de runtime.
 
@@ -290,3 +290,23 @@ O **bundle IIFE** é o ponto de entrada recomendado para o runtime actual. O CLI
 **MIT** · Criado e mantido por **Pedro de Oliveira**.
 
 [GitHub](https://github.com/bigptlg/breezecss) · [LinkedIn](https://www.linkedin.com/in/pedro-oliveira-po) · [Portefólio](https://pedrodeoliveira.me)
+
+## Breeze Functions (2.4.0)
+
+Marque uma função, ou o início de um script, com `"use breeze";`.
+
+```js
+function abrirMenu() {
+  "use breeze";
+  menu.classList.remove('hidden!');
+  menu.classList.add('opacity[1]');
+}
+```
+
+O analisador AST recolhe literais de `classList.add/remove/toggle/replace`, atribuições a `className` e `setAttribute('class', ...)`, incluindo callbacks e alternativas ternárias. Não executa o código. Valores calculados e variáveis ainda requerem safelist. O JavaScript original funciona sem o CDN após exportar o CSS (plugins activos podem requerer runtime).
+
+`BreezeCSS.exportar()` inclui scripts inline. Para incluir scripts externos acessíveis por CORS, use `await BreezeCSS.exportarAsync()`; a API síncrona permanece compatível. O CLI 1.3.0 analisa scripts inline e ficheiros JS/MJS/CJS do projecto, incluindo as classes marcadas em todos os CSS no modo split. Acorn é distribuído localmente sob licença MIT (sem instalação npm adicional).
+
+## BreezeVerse — biblioteca de componentes
+
+Explora 480 componentes em 11 categorias, construídos predominantemente com BreezeCSS, com previews e código reutilizável. [Abrir BreezeVerse](https://bigptlg.github.io/breezecss/breezeverse.html).

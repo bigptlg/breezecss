@@ -1,4 +1,4 @@
-# breeze — BreezeCLI 1.2.0
+# breeze — BreezeCLI 1.3.0
 
 Gera o **CSS estático** do BreezeCSS **e o runtime JavaScript dos plugins** a
 partir de todos os HTML do projecto — sem o `breeze.bundle.js` no cliente.
@@ -637,3 +637,7 @@ Também é possível usar `BreezeTokens.theme(options)` (CommonJS) para gerar o 
 `npx breeze --include "views/**/*.ejs" --split -o public/css --js-out public/js --web-root public --plugins auto --inject`
 
 EJS é descoberto por omissão. Includes literais relativos são analisados sem executar JavaScript; classes literais em blocos EJS são extraídas heuristicamente. A injecção só altera templates com `</head>` próprio; um head partilhado recebe CSS com a união das páginas que o incluem. O bundle original é preservado em EJS para suportar classes vindas da base de dados. `webRoot` também é aceite na configuração. Includes dinâmicos, layouts externos e classes calculadas exigem safelist ou runtime. Para includes partilhados, use descoberta por glob em vez de seleccionar apenas uma página. O modo split gera também CSS dos templates individuais.
+
+## Breeze Functions
+
+Use `"use breeze";` no início de uma função ou script. O CLI 1.3.0 inclui classes literais marcadas; no navegador use `BreezeCSS.exportarAsync()` para scripts externos acessíveis por CORS. Valores calculados continuam a requerer safelist.
